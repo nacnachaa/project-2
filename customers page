@@ -1,0 +1,67 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Customers - Laundryy</title>
+  <style>
+    body{font-family:Arial;background:#f9f9f9;padding:20px}
+    .header{display:flex;justify-content:space-between;align-items:center}
+    table{width:100%;border-collapse:collapse;margin-top:15px;background:#fff}
+    th,td{padding:8px;border:1px solid #ddd;text-align:left}
+    input{padding:5px;margin:3px}
+    button{padding:6px 10px}
+    .form-inline{display:inline}
+    .alert{padding:8px;margin:8px 0;border-radius:4px}
+  </style>
+</head>
+<body>
+  <div class="header">
+    <h2>Customer List</h2>
+    <div>
+      Hi, {{ user.username }} | <a href="/logout">Logout</a>
+    </div>
+  </div>
+
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      {% for cat,msg in messages %}
+        <div class="alert">{{ msg }}</div>
+      {% endfor %}
+    {% endif %}
+  {% endwith %}
+
+  <form method="POST" action="/customers/add" style="margin-top:12px">
+    <input name="name" placeholder="Name" required>
+    <input name="address" placeholder="Address">
+    <input name="phone" placeholder="Phone Number">
+    <button type="submit">Add</button>
+  </form>
+
+  <table>
+    <thead>
+      <tr><th>ID</th><th>Name</th><th>Address</th><th>Phone Number</th><th>Action</th></tr>
+    </thead>
+    <tbody>
+      {% for c in customers %}
+      <tr>
+        <td>{{ c.customer_id }}</td>
+        <td>{{ c.name }}</td>
+        <td>{{ c.address }}</td>
+        <td>{{ c.phone_number }}</td>
+        <td>
+          <form class="form-inline" method="POST" action="/customers/edit/{{ c.customer_id }}">
+            <input name="name" value="{{ c.name }}">
+            <input name="address" value="{{ c.address }}">
+            <input name="phone" value="{{ c.phone_number }}">
+            <button type="submit">Edit</button>
+          </form>
+          <form class="form-inline" method="POST" action="/customers/delete/{{ c.customer_id }}" onsubmit="return confirm('Hapus data ini?')">
+            <button type="submit">Delete</button>
+          </form>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</body>
+</html>
